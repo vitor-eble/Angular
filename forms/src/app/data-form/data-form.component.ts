@@ -7,6 +7,7 @@ import { DropdownService } from '../shared/services/dropdown.service';
 import { Estadobr } from '../shared/models/estado-br';
 import { ConsultaCepService } from '../shared/services/consulta-cep.service';
 import { FormValidators } from '../shared/form-validators';
+import { BsaFormComponent } from '../shared/bsa-form/bsa-form.component';
 
 @Component({
   selector: 'app-data-form',
@@ -14,9 +15,9 @@ import { FormValidators } from '../shared/form-validators';
   templateUrl: './data-form.component.html',
   styleUrl: './data-form.component.css'
 })
-export class DataFormComponent {
+export class DataFormComponent extends BsaFormComponent {
 
-  formulario!: FormGroup;
+  // formulario!: FormGroup;
   //estados: Estadobr[] = [];
   estados!: Observable<Estadobr[]>;
   cargos!: any[];
@@ -31,7 +32,9 @@ export class DataFormComponent {
     private http: HttpClient,
     private dropdownService: DropdownService,
     private cepService: ConsultaCepService
-  ) { }
+  ) {
+    super();
+  }
 
   ngOnInit() {
     this.estados = this.dropdownService.getEstadosBr();
@@ -111,10 +114,8 @@ export class DataFormComponent {
     //])
   }
 
-
-
-  onSubmit(form: any) {
-    console.log(form);
+  submit () {
+    console.log(this.formulario.value);
 
     let valueSubmit = Object.assign({}, this.formulario.value);
 
@@ -122,10 +123,13 @@ export class DataFormComponent {
       frameworks: valueSubmit.frameworks
         .map((v: any, i: number) => v ? this.frameworks[i] : null)
         .filter((v: any) => v !== null)
-    })
+    });
+
+    console.log(valueSubmit);
 
     if (this.formulario.valid) {
-      this.http.post('https://httpbin.org/post', JSON.stringify(valueSubmit))
+      this.http
+        .post('https://httpbin.org/post', JSON.stringify(valueSubmit))
         .pipe(
           map(res => res)
         )
@@ -138,21 +142,8 @@ export class DataFormComponent {
           },
           (error: any) => alert('erro')
         );
-    } else {
-      console.log('formulario inválido');
-      this.verificaValidacoesForm(this.formulario)
     }
-  }
 
-  verificaValidacoesForm(formGroup: FormGroup) {
-    Object.keys(formGroup.controls).forEach(campo => {
-      console.log(campo);
-      const controle = formGroup.get(campo);
-      controle?.markAsTouched();
-      if (controle instanceof FormGroup) {
-        this.verificaValidacoesForm(controle);
-      }
-    })
   }
 
   consultaCEP() {
@@ -191,31 +182,6 @@ export class DataFormComponent {
     });
   }
 
-  resetar() {
-    this.formulario.reset()
-  }
-
-  verificaValidTouched(campo: string): boolean {
-    return this.formulario.get(campo)?.invalid && this.formulario.get(campo)?.touched || false
-  }
-
-  verificaRequired(campo: string): boolean {
-    return this.formulario.get('campo')?.hasError('required') && this.formulario.get('campo')?.touched || false
-  }
-
-  verificaEmailInvalido() {
-    let campoEmail = this.formulario.get('emailInput')
-    if (campoEmail?.errors) {
-      return campoEmail.errors['email'] && campoEmail.touched
-    }
-  }
-
-  aplicaCssErro(campo: string) {
-    return {
-      'has-error': this.verificaValidTouched(campo),
-      'has-feeback': this.verificaValidTouched(campo)
-    }
-  }
 
   setCargo(){
     const cargo = { nome: 'Dev', nivel: 'Pleno', desc: 'Dev Pl' };
