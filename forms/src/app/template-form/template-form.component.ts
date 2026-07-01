@@ -1,21 +1,30 @@
-import { Component } from '@angular/core';
-import { NgModel } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { map } from 'rxjs';
-import { AnyCatcher } from 'rxjs/internal/AnyCatcher';
+import { Component, OnInit } from '@angular/core';
 import { ConsultaCepService } from '../shared/services/consulta-cep.service';
 
 @Component({
   selector: 'app-template-form',
-  standalone: false,
   templateUrl: './template-form.component.html',
-  styleUrl: './template-form.component.css'
+  styleUrls: ['./template-form.component.css']
 })
-export class TemplateFormComponent {
+export class TemplateFormComponent implements OnInit {
 
   usuario: any = {
     nome: null,
-    email: null,
+    email: null
+  };
+
+  onSubmit(formulario) {
+    console.log(formulario);
+
+    // form.value
+    // console.log(this.usuario);
+
+    this.http.post('https://httpbin.org/post', JSON.stringify(formulario.value))
+      .subscribe(dados => {
+        console.log(dados);
+        formulario.form.reset();
+      });
   }
 
   constructor(
@@ -23,72 +32,69 @@ export class TemplateFormComponent {
     private cepService: ConsultaCepService
   ) { }
 
-  onSubmit(form: any){
-    console.log(form);
-    // console.log(this.usuario);
-
-    this.http.post('enderecoServer/formUsuario', JSON.stringify(form.value))
-    .pipe(
-      map(res => res)
-    )
-    .subscribe((dados: any) => console.log(dados));
+  ngOnInit() {
   }
 
-  verificaValidTouched(campo: NgModel): boolean{
-    return campo.invalid && campo.touched || false
+  verificaValidTouched(campo) {
+    return !campo.valid && campo.touched;
   }
 
-  aplicaCssErro(campo: NgModel){
+  aplicaCssErro(campo) {
     return {
       'has-error': this.verificaValidTouched(campo),
-      'has-feeback': this.verificaValidTouched(campo)
-    }
+      'has-feedback': this.verificaValidTouched(campo)
+    };
   }
 
-  consultaCEP(cep: any, form: any){
+  consultaCEP(cep, form) {
+    // Nova variável "cep" somente com dígitos.
     cep = cep.replace(/\D/g, '');
-    if(cep != null && cep !== ''){
+
+    if (cep != null && cep !== '') {
       this.cepService.consultaCEP(cep)
-        .subscribe((dados: any) => this.populaDadosForm(dados, form));
+      .subscribe(dados => this.populaDadosForm(dados, form));
     }
   }
 
-  populaDadosForm(dados: any, formulario: any){
-    /*formulario.setValue({ //setValue é utilizado para setar valores em todos os campos
-      nameInput: formulario.value.nameInput,
-      emailInput: formulario.value.emailInput,
+  populaDadosForm(dados, formulario) {
+    /*formulario.setValue({
+      nome: formulario.value.nome,
+      email: formulario.value.email,
       endereco: {
-        cepInput: dados.cep,
-        numeroInput: '',
-        complementoInput: dados.complemento,
-        ruaInput: dados.logradouro,
-        bairroInput: dados.bairro,
-        cidadeInput: dados.localidade,
-        estadoInput: dados.uf
+        rua: dados.logradouro,
+        cep: dados.cep,
+        numero: '',
+        complemento: dados.complemento,
+        bairro: dados.bairro,
+        cidade: dados.localidade,
+        estado: dados.uf
       }
     });*/
 
-    formulario.form.patchValue({ //patchValue é utilizado para setar valores em campos específicos
+    formulario.form.patchValue({
       endereco: {
-        //cepInput: dados.cep,
-        complementoInput: dados.complemento,
-        ruaInput: dados.logradouro,
-        bairroInput: dados.bairro,
-        cidadeInput: dados.localidade,
-        estadoInput: dados.uf
+        rua: dados.logradouro,
+        // cep: dados.cep,
+        complemento: dados.complemento,
+        bairro: dados.bairro,
+        cidade: dados.localidade,
+        estado: dados.uf
+      }
+    });
+
+    // console.log(form);
+  }
+
+  resetaDadosForm(formulario) {
+    formulario.form.patchValue({
+      endereco: {
+        rua: null,
+        complemento: null,
+        bairro: null,
+        cidade: null,
+        estado: null
       }
     });
   }
 
-  resetaDadosForm(formulario: any){
-    formulario.form.patchValue({
-      endereco: {
-        complementoInput: null,
-        ruaInput: null,
-        bairroInput: null,
-        cidadeInput: null,
-        estadoInput: null
-      }
-    });
-  }
 }

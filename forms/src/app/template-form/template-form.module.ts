@@ -1,19 +1,20 @@
+import { SharedModule } from './../shared/shared.module';
+import { TemplateFormComponent } from './template-form.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TemplateFormComponent } from './template-form.component';
-import { FormControl, FormsModule } from '@angular/forms';
-import { FormDebugComponent } from '../shared/form-debug/form-debug.component';
-import { CampoControlErrorComponent } from '../shared/campo-control-error/campo-control-error.component';
-import { SharedModule } from '../shared/shared.module';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  declarations: [
-    TemplateFormComponent,
-  ],
   imports: [
+    SharedModule,
     CommonModule,
+    HttpClientModule,
     FormsModule,
-    SharedModule
+    ReactiveFormsModule,
   ],
+  declarations: [
+    TemplateFormComponent
+  ]
 })
 export class TemplateFormModule { }

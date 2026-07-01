@@ -1,16 +1,15 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 
 import { ConsultaCepService } from './consulta-cep.service';
 
 describe('ConsultaCepService', () => {
-  let service: ConsultaCepService;
-
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ConsultaCepService);
+    TestBed.configureTestingModule({
+      providers: [ConsultaCepService]
+    });
   });
 
-  it('should be created', () => {
+  it('should be created', inject([ConsultaCepService], (service: ConsultaCepService) => {
     expect(service).toBeTruthy();
-  });
+  }));
 });

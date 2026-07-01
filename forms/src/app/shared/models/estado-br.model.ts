@@ -1,4 +1,4 @@
-export interface Estadobr {
+export interface EstadoBr {
   id: number;
   sigla: string;
   nome: string;
