@@ -1,11 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CursosService } from '../cursos.service';
+import { Curso } from '../curso';
 
 @Component({
   selector: 'app-cursos-lista',
   standalone: false,
   templateUrl: './cursos-lista.component.html',
-  styleUrl: './cursos-lista.component.scss'
+  styleUrl: './cursos-lista.component.scss',
+  preserveWhitespaces: true
+
 })
-export class CursosListaComponent {
+export class CursosListaComponent implements OnInit {
+
+  cursos!: Curso[]
+
+  constructor( private service: CursosService ) {}
+
+  ngOnInit() {
+    this.service.list()
+    .subscribe(dados => this.cursos = dados)
+  }
 
 }
